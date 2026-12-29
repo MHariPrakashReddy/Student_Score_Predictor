@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPredict Portal — Student Score Predictor (Student, Teacher &amp; Admin)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .gauge-ring {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    .tab-btn {
+      transition: all 0.15s ease;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- FULL-SCREEN INSTITUTIONAL LOGIN PORTAL -->
+  <div id="authScreen" class="flex min-h-screen flex-col lg:flex-row">
+    <!-- Left Institutional Brand Panel -->
+    <div class="relative flex flex-col justify-between bg-slate-900 px-8 py-10 text-white lg:w-5/12 lg:px-12 lg:py-14">
+      <div>
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500 text-white shadow-lg shadow-indigo-500/30">
+            <i data-lucide="graduation-cap" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <p class="text-lg font-extrabold tracking-tight">EduPredict Portal</p>
+            <p class="text-xs text-slate-400">Oakridge Academic Intelligence System</p>
+          </div>
+        </div>
+
+        <h2 class="mt-10 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+          Predictive analytics for every classroom and campus.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-slate-300">
+          Sign in with your institutional role to forecast exam performance, run batch cohort risk checks, log actual outcomes, and govern ML models.
+        </p>
+
+        <div class="mt-8 grid grid-cols-3 gap-3">
+          <div class="rounded-xl border border-slate-800 bg-slate-800/60 p-3.5">
+            <p class="text-xl font-extrabold text-indigo-400">120+</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">Active Cohort</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-800/60 p-3.5">
+            <p class="text-xl font-extrabold text-emerald-400">3 ML</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">Live Models</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-800/60 p-3.5">
+            <p class="text-xl font-extrabold text-amber-400">RBAC</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">3 Portal Roles</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 border-t border-slate-800 pt-5 text-xs text-slate-400">
+        <p class="font-semibold text-slate-300">Role-Based Access Control</p>
+        <p class="mt-1">Students view personal forecasts &amp; study plans • Teachers run class CSV scoring &amp; records • Administrators govern users, audit logs &amp; model retraining.</p>
+      </div>
+    </div>
+
+    <!-- Right Sign-In Form Panel -->
+    <div class="flex flex-1 items-center justify-center bg-slate-50 px-6 py-10 sm:px-10">
+      <div class="w-full max-w-md space-y-6 rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5"></i> Institutional Sign-In
+          </span>
+          <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">Sign in to EduPredict</h1>
+          <p class="mt-1 text-xs text-slate-500">Choose your portal role below and sign in with your account credentials.</p>
+        </div>
+
+        <!-- 3 Role Selector Cards -->
+        <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Select login role">
+          <button type="button" data-login-role="student" class="login-role-btn flex flex-col items-center gap-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-2 py-3 text-center transition">
+            <i data-lucide="user-round" class="h-5 w-5 text-indigo-600"></i>
+            <span class="text-xs font-bold text-indigo-900">Student</span>
+          </button>
+          <button type="button" data-login-role="teacher" class="login-role-btn flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center transition hover:border-slate-300">
+            <i data-lucide="book-open-check" class="h-5 w-5 text-slate-600"></i>
+            <span class="text-xs font-bold text-slate-700">Teacher</span>
+          </button>
+          <button type="button" data-login-role="admin" class="login-role-btn flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center transition hover:border-slate-300">
+            <i data-lucide="shield" class="h-5 w-5 text-slate-600"></i>
+            <span class="text-xs font-bold text-slate-700">Admin</span>
+          </button>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="mb-1 block text-xs font-semibold text-slate-700">Institutional Email</label>
+            <input id="loginEmail" type="email" required value="aarav.sharma@academy.edu" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+          </div>
+
+          <div>
+            <div class="mb-1 flex items-center justify-between">
+              <label for="loginPassword" class="text-xs font-semibold text-slate-700">Password</label>
+              <button type="button" id="btnTogglePwd" class="text-[11px] font-semibold text-indigo-600 hover:underline">Show</button>
+            </div>
+            <input id="loginPassword" type="password" required value="student123" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+          </div>
+
+          <div id="loginErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700"></div>
+
+          <button type="submit" id="btnSignIn" class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99]">
+            <i data-lucide="log-in" class="h-4 w-4"></i>
+            <span id="btnSignInLabel">Sign In as Student</span>
+          </button>
+        </form>
+
+        <!-- Quick Demo Access Credentials Box -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+          <p class="font-bold text-slate-700">Demo Institutional Accounts (Click role above to auto-fill):</p>
+          <div class="mt-2 space-y-1 text-[11px] text-slate-600">
+            <p><strong class="text-slate-800">Student:</strong> aarav.sharma@academy.edu / student123</p>
+            <p><strong class="text-slate-800">Teacher:</strong> dr.meera.nair@academy.edu / teacher123</p>
+            <p><strong class="text-slate-800">Admin:</strong> admin.vikram@academy.edu / admin123</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN AUTHENTICATED PORTAL SHELL -->
+  <div id="appShell" class="hidden">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Student Score Predictor</h1>
+            <span class="hidden rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 sm:inline-block">ML Workbench</span>
+          </div>
+          <p class="text-xs text-slate-500">Live regression engine • Explainable AI • Batch CSV &amp; Records</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1" aria-label="Main navigation">
+        <button data-tab="predictor" class="tab-btn flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm">
+          <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>
+          <span>Predictor</span>
+        </button>
+        <button data-tab="batch" class="tab-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+          <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5"></i>
+          <span>Batch CSV</span>
+        </button>
+        <button data-tab="analytics" class="tab-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+          <i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i>
+          <span>Model Lab</span>
+        </button>
+        <button data-tab="records" class="tab-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+          <i data-lucide="database" class="h-3.5 w-3.5"></i>
+          <span>Records</span>
+          <span id="recordsCountBadge" class="ml-0.5 rounded-full bg-slate-200 px-1.5 py-0.2 text-[11px] font-semibold text-slate-700">0</span>
+        </button>
+        <button data-tab="admin" class="tab-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+          <i data-lucide="shield" class="h-3.5 w-3.5"></i>
+          <span>Admin</span>
+        </button>
+        <button data-tab="api" class="tab-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+          <i data-lucide="code-2" class="h-3.5 w-3.5"></i>
+          <span>API &amp; Stack</span>
+        </button>
+      </nav>
+
+      <!-- Active User Pill & Logout -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+          <div id="userAvatarBadge" class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">AS</div>
+          <div class="hidden text-left sm:block">
+            <p id="headerUserName" class="text-xs font-bold leading-none text-slate-900">Aarav Sharma</p>
+            <p id="headerUserRole" class="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-600">Student</p>
+          </div>
+        </div>
+        <button id="btnQuickSwitchRole" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700" title="Switch Portal Role">Switch</button>
+        <button id="btnSignOut" class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100" title="Sign Out">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Role Context Banner -->
+  <div id="roleContextBanner" class="border-b border-indigo-100 bg-indigo-50/70">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+      <p id="roleBannerText" class="font-medium text-indigo-900"></p>
+      <span id="rolePermsBadge" class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 shadow-2xs"></span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <!-- TAB 1: PREDICTOR & SIMULATOR -->
+    <section id="tab-predictor" class="space-y-6">
+      <!-- Top Control Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Presets:</span>
+          <button id="presetRisk" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">At-Risk Student</button>
+          <button id="presetAvg" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100">Average Performer</button>
+          <button id="presetHigh" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">High Achiever</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="modelSelect" class="text-xs font-semibold text-slate-500">Active Model:</label>
+          <select id="modelSelect" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+            <option value="poly">Polynomial + Interactions (Best Fit)</option>
+            <option value="ridge" selected>Ridge Regression (L2)</option>
+            <option value="ols">Linear Regression (OLS)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- Left Input Panel -->
+        <div class="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Student Profile &amp; Inputs</h2>
+            <button id="btnResetForm" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600">
+              <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Reset
+            </button>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="inputName" class="mb-1 block text-xs font-semibold text-slate-600">Student Name</label>
+              <input id="inputName" type="text" value="Aarav Sharma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inputId" class="mb-1 block text-xs font-semibold text-slate-600">Student ID</label>
+              <input id="inputId" type="text" value="STU-2041" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-4 pt-1">
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <label for="slStudy" class="font-semibold text-slate-700">Study Hours / Week</label>
+                <span id="valStudy" class="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">18.0 hrs</span>
+              </div>
+              <input id="slStudy" type="range" min="0" max="40" step="0.5" value="18" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <label for="slAttendance" class="font-semibold text-slate-700">Class Attendance</label>
+                <span id="valAttendance" class="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">88%</span>
+              </div>
+              <input id="slAttendance" type="range" min="40" max="100" step="1" value="88" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <label for="slPrev" class="font-semibold text-slate-700">Previous Exam Score</label>
+                <span id="valPrev" class="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">76</span>
+              </div>
+              <input id="slPrev" type="range" min="0" max="100" step="1" value="76" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <label for="slAssign" class="font-semibold text-slate-700">Assignment Completion</label>
+                <span id="valAssign" class="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">85%</span>
+              </div>
+              <input id="slAssign" type="range" min="0" max="100" step="1" value="85" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <label for="slSleep" class="font-semibold text-slate-700">Sleep Hours / Night <span class="font-normal text-slate-400">(optimal 7.5–8.5)</span></label>
+                <span id="valSleep" class="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">7.5 hrs</span>
+              </div>
+              <input id="slSleep" type="range" min="4" max="10" step="0.5" value="7.5" class="w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <label for="slTests" class="font-semibold text-slate-700">Practice Tests Taken</label>
+                <span id="valTests" class="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">6</span>
+              </div>
+              <input id="slTests" type="range" min="0" max="15" step="1" value="6" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Categorical Controls -->
+          <div class="grid gap-3 pt-1 sm:grid-cols-3">
+            <div>
+              <label for="selTutoring" class="mb-1 block text-xs font-semibold text-slate-600">Tutoring</label>
+              <select id="selTutoring" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                <option value="None">None</option>
+                <option value="Weekly" selected>Weekly</option>
+                <option value="Intensive">Intensive</option>
+              </select>
+            </div>
+            <div>
+              <label for="selResources" class="mb-1 block text-xs font-semibold text-slate-600">Study Resources</label>
+              <select id="selResources" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                <option value="Limited">Limited</option>
+                <option value="Standard">Standard</option>
+                <option value="Full" selected>Full</option>
+              </select>
+            </div>
+            <div>
+              <label for="selExtra" class="mb-1 block text-xs font-semibold text-slate-600">Extracurriculars</label>
+              <select id="selExtra" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                <option value="None">None</option>
+                <option value="Balanced" selected>Balanced</option>
+                <option value="Heavy">Heavy</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btnSavePrediction" class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99]">
+            <i data-lucide="save" class="h-4 w-4"></i>
+            Save Prediction to Records
+          </button>
+        </div>
+
+        <!-- Right Prediction & Explainability Panel -->
+        <div class="space-y-6 lg:col-span-7">
+          <!-- Hero Score Card -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
+              <div class="flex items-center gap-5">
+                <!-- SVG Radial Gauge -->
+                <div class="relative flex h-32 w-32 shrink-0 items-center justify-center">
+                  <svg class="h-32 w-32 -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+                    <circle id="scoreGaugeArc" class="gauge-ring" cx="60" cy="60" r="50" fill="none" stroke="#4f46e5" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="62.8"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="predScoreText" class="text-3xl font-extrabold tracking-tight text-slate-900">84.2</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">/ 100</span>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Predicted Final Exam Score</p>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                    <span id="predGradeBadge" class="rounded-lg bg-indigo-100 px-3 py-1 text-base font-extrabold text-indigo-700">Grade A-</span>
+                    <span id="predRiskBadge" class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">On Track</span>
+                  </div>
+                  <p id="predCiText" class="mt-2 text-xs text-slate-500">95% Confidence Interval: <strong class="text-slate-700">78.4 – 90.0</strong></p>
+                  <p id="predModelTag" class="mt-0.5 text-xs text-slate-400">Model: Ridge Regression • Test R² 0.91</p>
+                </div>
+              </div>
+
+              <div class="grid w-full grid-cols-2 gap-3 sm:w-auto">
+                <div class="rounded-xl bg-slate-50 px-4 py-3 text-center">
+                  <p class="text-[11px] font-semibold uppercase text-slate-400">Class Avg</p>
+                  <p id="classAvgText" class="mt-0.5 text-lg font-bold text-slate-800">74.5</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 px-4 py-3 text-center">
+                  <p class="text-[11px] font-semibold uppercase text-slate-400">Percentile</p>
+                  <p id="percentileText" class="mt-0.5 text-lg font-bold text-indigo-600">78th</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Impact Chart -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Why This Score? (Feature Impact Breakdown)</h3>
+                <p class="text-xs text-slate-500">Point contribution of each input relative to the class baseline</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-medium">
+                <span class="flex items-center gap-1 text-emerald-700"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Boosts Score</span>
+                <span class="flex items-center gap-1 text-rose-700"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Pulls Down</span>
+              </div>
+            </div>
+            <div class="relative h-64">
+              <canvas id="impactChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Actionable Recommendations -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Personalized Study Recommendations</h3>
+                <p class="text-xs text-slate-500">Quantified what-if improvements ranked by expected score gain</p>
+              </div>
+              <button id="btnApplyBestFix" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5"></i> Simulate Top Fix
+              </button>
+            </div>
+            <div id="recommendationsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BATCH CSV PREDICTOR -->
+    <section id="tab-batch" class="hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Batch CSV Score Prediction</h2>
+            <p class="text-xs text-slate-500">Upload a student roster CSV to score every student at once and flag at-risk learners.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnDownloadTemplate" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="download" class="h-4 w-4"></i> CSV Template
+            </button>
+            <button id="btnLoadSampleBatch" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+              <i data-lucide="play" class="h-4 w-4"></i> Load Sample Batch (12 Students)
+            </button>
+          </div>
+        </div>
+
+        <label for="csvFileInput" class="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40">
+          <i data-lucide="upload-cloud" class="h-8 w-8 text-indigo-500"></i>
+          <p class="mt-2 text-sm font-semibold text-slate-800">Click to upload a CSV file</p>
+          <p class="mt-1 text-xs text-slate-500">Required columns: study_hours, attendance, previous_score, assignments_completed, sleep_hours, practice_tests, tutoring, resources, extracurricular</p>
+          <input id="csvFileInput" type="file" accept=".csv" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Batch KPIs -->
+      <div id="batchSummary" class="hidden space-y-5">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Students Scored</p>
+            <p id="batchCount" class="mt-1 text-2xl font-extrabold text-slate-900">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Batch Mean Score</p>
+            <p id="batchMean" class="mt-1 text-2xl font-extrabold text-indigo-600">0.0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Pass Rate (≥ 60)</p>
+            <p id="batchPassRate" class="mt-1 text-2xl font-extrabold text-emerald-600">0%</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">At-Risk Alerts</p>
+            <p id="batchRiskCount" class="mt-1 text-2xl font-extrabold text-rose-600">0</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <input id="batchSearch" type="text" placeholder="Search batch results..." class="w-full max-w-xs rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none" />
+            <div class="flex flex-wrap gap-2">
+              <button id="btnSaveBatchRecords" class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+                <i data-lucide="database" class="h-3.5 w-3.5"></i> Save All to Records
+              </button>
+              <button id="btnExportBatchCsv" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                <i data-lucide="download" class="h-3.5 w-3.5"></i> Export Predictions CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="px-3 py-2.5">Student</th>
+                  <th class="px-3 py-2.5">Study / Att.</th>
+                  <th class="px-3 py-2.5">Predicted</th>
+                  <th class="px-3 py-2.5">Grade</th>
+                  <th class="px-3 py-2.5">Risk Band</th>
+                  <th class="px-3 py-2.5">Top Improvement Lever</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL LAB & ANALYTICS -->
+    <section id="tab-analytics" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">ML Model Lab &amp; Validation Metrics</h2>
+          <p id="trainingMetaText" class="text-xs text-slate-500">Trained in-browser on 120 student records (80/20 holdout split)</p>
+        </div>
+        <button id="btnRetrainModels" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700">
+          <i data-lucide="refresh-cw" class="h-4 w-4"></i> Retrain on Latest Labeled Records
+        </button>
+      </div>
+
+      <!-- Model Comparison Cards -->
+      <div id="modelCardsGrid" class="grid gap-4 md:grid-cols-3"></div>
+
+      <!-- Charts Grid -->
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900">Actual vs. Predicted Scores (Test Holdout)</h3>
+          <p class="mb-3 text-xs text-slate-500">Points closer to the dashed diagonal indicate tighter model accuracy</p>
+          <div class="relative h-64">
+            <canvas id="scatterChart"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900">Global Feature Importance (%)</h3>
+          <p class="mb-3 text-xs text-slate-500">Relative weight of standardized predictors in the active model</p>
+          <div class="relative h-64">
+            <canvas id="importanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900">Score Distribution Across Training Cohort</h3>
+        <p class="mb-3 text-xs text-slate-500">Number of students falling in each 10-point score bracket</p>
+        <div class="relative h-60">
+          <canvas id="distChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STUDENT RECORDS (CRUD) -->
+    <section id="tab-records" class="hidden space-y-5">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Saved Student Records</h2>
+            <p class="text-xs text-slate-500">Log actual exam scores to track model error and feed future retraining runs.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="recordSearch" type="text" placeholder="Filter by name or ID..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <select id="recordRiskFilter" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+              <option value="ALL">All Risk Bands</option>
+              <option value="High Achieving">High Achieving</option>
+              <option value="On Track">On Track</option>
+              <option value="Needs Support">Needs Support</option>
+              <option value="At Risk">At Risk</option>
+            </select>
+            <button id="btnExportRecordsCsv" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="px-3 py-2.5">Student</th>
+                <th class="px-3 py-2.5">Study / Att.</th>
+                <th class="px-3 py-2.5">Predicted</th>
+                <th class="px-3 py-2.5">Actual</th>
+                <th class="px-3 py-2.5">Risk Band</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ADMINISTRATION CONSOLE -->
+    <section id="tab-admin" class="hidden space-y-6">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Registered Accounts</p>
+          <p id="adminTotalUsers" class="mt-1 text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Active Faculty</p>
+          <p id="adminTeacherCount" class="mt-1 text-2xl font-extrabold text-indigo-600">0</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Saved Predictions</p>
+          <p id="adminPredCount" class="mt-1 text-2xl font-extrabold text-emerald-600">0</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Audit Events Logged</p>
+          <p id="adminAuditCount" class="mt-1 text-2xl font-extrabold text-amber-600">0</p>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- User & Role Management -->
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">User &amp; Role Management</h2>
+              <p class="text-xs text-slate-500">Provision student, teacher, and administrator accounts with instant portal access.</p>
+            </div>
+          </div>
+
+          <form id="addUserForm" class="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-4">
+            <input id="newUserName" type="text" required placeholder="Full Name" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <input id="newUserEmail" type="email" required placeholder="email@academy.edu" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <select id="newUserRole" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="admin">Administrator</option>
+            </select>
+            <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">+ Add User</button>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
+                <tr>
+                  <th class="px-3 py-2">User</th>
+                  <th class="px-3 py-2">Role</th>
+                  <th class="px-3 py-2">Status</th>
+                  <th class="px-3 py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- System Audit Log -->
+        <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">System Audit Log</h2>
+              <p class="text-xs text-slate-500">Real-time trail of logins, predictions, and model retrains</p>
+            </div>
+            <button id="btnClearAudit" class="text-xs font-semibold text-slate-500 hover:text-rose-600">Clear</button>
+          </div>
+          <div id="auditLogList" class="max-h-80 space-y-2 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FULL-STACK API & ARCHITECTURE -->
+    <section id="tab-api" class="hidden space-y-6">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+          <h2 class="text-lg font-bold text-slate-900">Full-Stack Architecture (Included in ZIP)</h2>
+          <p class="text-xs text-slate-600">
+            This interactive preview runs the regression engine locally in your browser. The companion downloadable archive packages the complete production full-stack project with FastAPI, scikit-learn, SQLite, React + Vite, and Docker Compose.
+          </p>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div><span class="mr-2 rounded bg-emerald-100 px-2 py-0.5 font-mono font-bold text-emerald-800">POST</span><span class="font-mono font-semibold text-slate-800">/api/predict</span></div>
+              <span class="text-slate-500">Single student score + explainability</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div><span class="mr-2 rounded bg-emerald-100 px-2 py-0.5 font-mono font-bold text-emerald-800">POST</span><span class="font-mono font-semibold text-slate-800">/api/predict/batch</span></div>
+              <span class="text-slate-500">Bulk CSV upload &amp; scoring</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div><span class="mr-2 rounded bg-indigo-100 px-2 py-0.5 font-mono font-bold text-indigo-800">GET / POST</span><span class="font-mono font-semibold text-slate-800">/api/students</span></div>
+              <span class="text-slate-500">SQLite CRUD for student records</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div><span class="mr-2 rounded bg-amber-100 px-2 py-0.5 font-mono font-bold text-amber-800">PATCH / DEL</span><span class="font-mono font-semibold text-slate-800">/api/students/{id}</span></div>
+              <span class="text-slate-500">Log actual score or remove record</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div><span class="mr-2 rounded bg-sky-100 px-2 py-0.5 font-mono font-bold text-sky-800">GET / POST</span><span class="font-mono font-semibold text-slate-800">/api/model/metrics &amp; /retrain</span></div>
+              <span class="text-slate-500">Evaluate &amp; retrain scikit-learn models</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-900 p-5 text-slate-100 shadow-sm lg:col-span-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Live API Payload Inspector</h3>
+            <button id="btnCopyJson" class="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i> Copy JSON
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Synced live with your current Predictor form inputs:</p>
+          <pre id="apiJsonPreview" class="max-h-80 overflow-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs text-emerald-300"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  </div>
+
+  <!-- Modal for Logging Actual Score -->
+  <div id="actualModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Record Actual Exam Score</h3>
+      <p id="modalStudentLabel" class="mt-1 text-xs text-slate-500"></p>
+      <div class="mt-4">
+        <label for="modalActualInput" class="mb-1 block text-xs font-semibold text-slate-700">Actual Score (0 – 100)</label>
+        <input id="modalActualInput" type="number" min="0" max="100" step="0.5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btnCancelModal" class="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="btnConfirmActual" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Save Actual Score</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================
+    // 1. DETERMINISTIC DATASET GENERATOR & REAL LINEAR ALGEBRA
+    // =========================================================
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randn(rng) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val));
+
+    function generateCohort(n = 120, seed = 42) {
+      const rng = mulberry32(seed);
+      const first = ["Aarav", "Ananya", "Rohan", "Priya", "Vikram", "Diya", "Kabir", "Meera", "Arjun", "Sneha", "Maya", "Liam", "Noah", "Emma", "Lucas", "Sophia", "Zara", "Dev"];
+      const last = ["Sharma", "Patel", "Reddy", "Nair", "Verma", "Rao", "Iyer", "Gupta", "Singh", "Chen", "Kim", "Brooks", "Hayes"];
+      const rows = [];
+      for (let i = 1; i <= n; i++) {
+        const study_hours = Number(clamp(16.5 + randn(rng) * 7.2, 2, 38).toFixed(1));
+        const attendance = Number(clamp(82 + randn(rng) * 12.5, 45, 100).toFixed(1));
+        const previous_score = Number(clamp(71 + randn(rng) * 14, 32, 98).toFixed(1));
+        const assignments_completed = Number(clamp(79 + randn(rng) * 15, 30, 100).toFixed(1));
+        const sleep_hours = Number(clamp(7.1 + randn(rng) * 1.15, 4.5, 9.8).toFixed(1));
+        const practice_tests = Math.round(clamp(6.2 + randn(rng) * 3.3, 0, 15));
+        const rTut = rng();
+        const tutoring = rTut < 0.5 ? "None" : rTut < 0.85 ? "Weekly" : "Intensive";
+        const rRes = rng();
+        const resources = rRes < 0.2 ? "Limited" : rRes < 0.65 ? "Standard" : "Full";
+        const rExt = rng();
+        const extracurricular = rExt < 0.25 ? "None" : rExt < 0.8 ? "Balanced" : "Heavy";
+
+        const tutBonus = tutoring === "Intensive" ? 6.2 : tutoring === "Weekly" ? 3.4 : 0;
+        const resBonus = resources === "Full" ? 2.8 : resources === "Limited" ? -3.0 : 0;
+        const extBonus = extracurricular === "Balanced" ? 1.8 : extracurricular === "Heavy" ? -2.4 : -0.5;
+        const sleepEffect = -1.6 * Math.pow(sleep_hours - 7.8, 2) + 3.2;
+
+        const raw =
+          -4.0 +
+          0.72 * study_hours +
+          0.24 * attendance +
+          0.36 * previous_score +
+          0.16 * assignments_completed +
+          0.85 * practice_tests +
+          sleepEffect +
+          tutBonus +
+          resBonus +
+          extBonus +
+          randn(rng) * 2.6;
+
+        rows.push({
+          student_id: `STU-${1000 + i}`,
+          student_name: `${first[Math.floor(rng() * first.length)]} ${last[Math.floor(rng() * last.length)]}`,
+          study_hours,
+          attendance,
+          previous_score,
+          assignments_completed,
+          sleep_hours,
+          practice_tests,
+          tutoring,
+          resources,
+          extracurricular,
+          final_score: Number(clamp(raw, 22, 100).toFixed(1))
+        });
+      }
+      return rows;
+    }
+
+    function encodeRow(r, poly = false) {
+      const tutW = r.tutoring === "Weekly" ? 1 : 0;
+      const tutI = r.tutoring === "Intensive" ? 1 : 0;
+      const resL = r.resources === "Limited" ? 1 : 0;
+      const resF = r.resources === "Full" ? 1 : 0;
+      const extB = r.extracurricular === "Balanced" ? 1 : 0;
+      const extH = r.extracurricular === "Heavy" ? 1 : 0;
+      const base = [
+        Number(r.study_hours),
+        Number(r.attendance),
+        Number(r.previous_score),
+        Number(r.assignments_completed),
+        Number(r.sleep_hours),
+        Number(r.practice_tests),
+        tutW,
+        tutI,
+        resL,
+        resF,
+        extB,
+        extH
+      ];
+      if (poly) {
+        base.push(Math.pow(Number(r.sleep_hours) - 7.8, 2));
+        base.push((Number(r.study_hours) * Number(r.attendance)) / 1000);
+      }
+      return base;
+    }
+
+    function solveLinearSystem(A, b) {
+      const n = A.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let i = 0; i < n; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < n; k++) {
+          if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+        }
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+        const pivot = M[i][i] || 1e-10;
+        for (let j = i; j <= n; j++) M[i][j] /= pivot;
+        for (let k = 0; k < n; k++) {
+          if (k === i) continue;
+          const factor = M[k][i];
+          for (let j = i; j <= n; j++) M[k][j] -= factor * M[i][j];
+        }
+      }
+      return M.map((row) => row[n]);
+    }
+
+    function fitRidgeModel(rows, lambda, poly = false) {
+      const splitIdx = Math.floor(rows.length * 0.8);
+      const train = rows.slice(0, splitIdx);
+      const test = rows.slice(splitIdx);
+
+      const Xraw = train.map((r) => encodeRow(r, poly));
+      const y = train.map((r) => r.final_score);
+      const p = Xraw[0].length;
+
+      const means = new Array(p).fill(0);
+      const stds = new Array(p).fill(1);
+      for (let j = 0; j < p; j++) {
+        means[j] = Xraw.reduce((s, row) => s + row[j], 0) / Xraw.length;
+        const variance = Xraw.reduce((s, row) => s + Math.pow(row[j] - means[j], 2), 0) / Xraw.length;
+        stds[j] = Math.sqrt(variance) || 1;
+      }
+
+      const X = Xraw.map((row) => [1, ...row.map((v, j) => (v - means[j]) / stds[j])]);
+      const m = p + 1;
+      const XtX = Array.from({ length: m }, () => new Array(m).fill(0));
+      const Xty = new Array(m).fill(0);
+
+      for (let i = 0; i < X.length; i++) {
+        for (let j = 0; j < m; j++) {
+          Xty[j] += X[i][j] * y[i];
+          for (let k = 0; k < m; k++) {
+            XtX[j][k] += X[i][j] * X[i][k];
+          }
+        }
+      }
+      for (let j = 1; j < m; j++) XtX[j][j] += lambda;
+
+      const weights = solveLinearSystem(XtX, Xty);
+
+      const predictRaw = (row) => {
+        const feats = encodeRow(row, poly);
+        let sum = weights[0];
+        for (let j = 0; j < feats.length; j++) {
+          sum += weights[j + 1] * ((feats[j] - means[j]) / stds[j]);
+        }
+        return clamp(sum, 0, 100);
+      };
+
+      const testPairs = test.map((r) => ({
+        actual: r.final_score,
+        predicted: Number(predictRaw(r).toFixed(1))
+      }));
+      const yMean = testPairs.reduce((s, d) => s + d.actual, 0) / testPairs.length;
+      let ssRes = 0, ssTot = 0, absErr = 0;
+      for (const d of testPairs) {
+        const err = d.actual - d.predicted;
+        ssRes += err * err;
+        ssTot += Math.pow(d.actual - yMean, 2);
+        absErr += Math.abs(err);
+      }
+      const rmse = Math.sqrt(ssRes / testPairs.length);
+      const mae = absErr / testPairs.length;
+      const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
+
+      // Aggregate standardized weights by human-readable feature group
+      const w = weights.slice(1).map(Math.abs);
+      const grouped = {
+        "Study Hours": w[0] + (poly ? w[13] * 0.5 : 0),
+        "Previous Score": w[2],
+        "Attendance": w[1] + (poly ? w[13] * 0.5 : 0),
+        "Practice Tests": w[5],
+        "Assignments": w[3],
+        "Tutoring": w[6] + w[7],
+        "Resources": w[8] + w[9],
+        "Sleep Quality": w[4] + (poly ? w[12] : 0),
+        "Extracurriculars": w[10] + w[11]
+      };
+      const totalW = Object.values(grouped).reduce((a, b) => a + b, 0) || 1;
+      const importance = Object.entries(grouped)
+        .map(([feature, val]) => ({ feature, pct: Number(((val / totalW) * 100).toFixed(1)) }))
+        .sort((a, b) => b.pct - a.pct);
+
+      return {
+        weights,
+        means,
+        stds,
+        poly,
+        predict: predictRaw,
+        metrics: {
+          r2: Number(r2.toFixed(3)),
+          rmse: Number(rmse.toFixed(2)),
+          mae: Number(mae.toFixed(2))
+        },
+        testPairs,
+        importance
+      };
+    }
+
+    function scoreToGrade(score) {
+      if (score >= 93) return "A+";
+      if (score >= 88) return "A";
+      if (score >= 83) return "A-";
+      if (score >= 78) return "B+";
+      if (score >= 73) return "B";
+      if (score >= 68) return "C+";
+      if (score >= 60) return "C";
+      if (score >= 50) return "D";
+      return "F";
+    }
+
+    function scoreToRisk(score) {
+      if (score >= 85) return { label: "High Achieving", badge: "bg-emerald-100 text-emerald-700", ring: "#10b981" };
+      if (score >= 70) return { label: "On Track", badge: "bg-indigo-100 text-indigo-700", ring: "#4f46e5" };
+      if (score >= 58) return { label: "Needs Support", badge: "bg-amber-100 text-amber-700", ring: "#f59e0b" };
+      return { label: "At Risk", badge: "bg-rose-100 text-rose-700", ring: "#f43f5e" };
+    }
+
+    // =========================================================
+    // 2. APPLICATION STATE
+    // =========================================================
+    const STORAGE_KEY = "ssp_records_v1";
+    let baseCohort = generateCohort(120, 42);
+    let models = {};
+    let activeModelKey = "ridge";
+    let currentTab = "predictor";
+    let batchResults = [];
+    let editingRecordId = null;
+    let charts = { impact: null, scatter: null, importance: null, dist: null };
+
+    const DEFAULT_INPUTS = {
+      student_id: "STU-2041",
+      student_name: "Aarav Sharma",
+      study_hours: 18,
+      attendance: 88,
+      previous_score: 76,
+      assignments_completed: 85,
+      sleep_hours: 7.5,
+      practice_tests: 6,
+      tutoring: "Weekly",
+      resources: "Full",
+      extracurricular: "Balanced"
+    };
+
+    const SEED_RECORDS = [
+      { id: "rec-1", student_id: "STU-2001", student_name: "Ananya Patel", study_hours: 24, attendance: 95, previous_score: 88, assignments_completed: 94, sleep_hours: 7.8, practice_tests: 10, tutoring: "Weekly", resources: "Full", extracurricular: "Balanced", actual_score: 94.5 },
+      { id: "rec-2", student_id: "STU-2002", student_name: "Rohan Verma", study_hours: 8, attendance: 64, previous_score: 54, assignments_completed: 58, sleep_hours: 5.5, practice_tests: 2, tutoring: "None", resources: "Limited", extracurricular: "Heavy", actual_score: 51.0 },
+      { id: "rec-3", student_id: "STU-2003", student_name: "Maya Chen", study_hours: 19, attendance: 90, previous_score: 79, assignments_completed: 86, sleep_hours: 7.5, practice_tests: 7, tutoring: "None", resources: "Standard", extracurricular: "Balanced", actual_score: 82.0 },
+      { id: "rec-4", student_id: "STU-2004", student_name: "Liam Brooks", study_hours: 13, attendance: 76, previous_score: 66, assignments_completed: 72, sleep_hours: 6.5, practice_tests: 4, tutoring: "Weekly", resources: "Standard", extracurricular: "None", actual_score: null },
+      { id: "rec-5", student_id: "STU-2005", student_name: "Priya Reddy", study_hours: 27, attendance: 96, previous_score: 91, assignments_completed: 98, sleep_hours: 8.0, practice_tests: 12, tutoring: "Intensive", resources: "Full", extracurricular: "Balanced", actual_score: 98.0 },
+      { id: "rec-6", student_id: "STU-2006", student_name: "Kabir Singh", study_hours: 6, attendance: 58, previous_score: 48, assignments_completed: 50, sleep_hours: 5.0, practice_tests: 1, tutoring: "None", resources: "Limited", extracurricular: "Heavy", actual_score: null }
+    ];
+
+    let savedRecords = loadRecords();
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return SEED_RECORDS.map((r) => ({ ...r }));
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRecords));
+      } catch (e) {}
+    }
+
+    function trainAllModels() {
+      const labeledExtras = savedRecords
+        .filter((r) => r.actual_score !== null && r.actual_score !== undefined && !isNaN(Number(r.actual_score)))
+        .map((r) => ({ ...r, final_score: Number(r.actual_score) }));
+      const fullData = [...baseCohort, ...labeledExtras];
+
+      models = {
+        ols: { name: "Linear Regression (OLS)", subtitle: "Unregularized linear baseline", ...fitRidgeModel(fullData, 0.001, false) },
+        ridge: { name: "Ridge Regression (L2)", subtitle: "Balanced L2-regularized linear model", ...fitRidgeModel(fullData, 2.0, false) },
+        poly: { name: "Polynomial + Interactions", subtitle: "Nonlinear sleep curve & study synergy", ...fitRidgeModel(fullData, 1.5, true) }
+      };
+
+      // Update predicted_score on saved records
+      savedRecords.forEach((r) => {
+        const score = Number(models[activeModelKey].predict(r).toFixed(1));
+        r.predicted_score = score;
+        r.letter_grade = scoreToGrade(score);
+        r.risk_level = scoreToRisk(score).label;
+      });
+      return fullData.length;
+    }
+
+    function getBaselineRow() {
+      const avg = (k) => baseCohort.reduce((s, r) => s + r[k], 0) / baseCohort.length;
+      return {
+        study_hours: avg("study_hours"),
+        attendance: avg("attendance"),
+        previous_score: avg("previous_score"),
+        assignments_completed: avg("assignments_completed"),
+        sleep_hours: 7.5,
+        practice_tests: avg("practice_tests"),
+        tutoring: "None",
+        resources: "Standard",
+        extracurricular: "Balanced"
+      };
+    }
+
+    function explainPrediction(inputs, modelObj) {
+      const pred = modelObj.predict(inputs);
+      const base = getBaselineRow();
+      const fields = [
+        ["study_hours", "Study Hours"],
+        ["attendance", "Attendance"],
+        ["previous_score", "Previous Score"],
+        ["assignments_completed", "Assignments"],
+        ["sleep_hours", "Sleep Hours"],
+        ["practice_tests", "Practice Tests"],
+        ["tutoring", "Tutoring"],
+        ["resources", "Resources"],
+        ["extracurricular", "Extracurriculars"]
+      ];
+      const contributions = fields.map(([key, label]) => {
+        const perturbed = { ...inputs, [key]: base[key] };
+        const diff = pred - modelObj.predict(perturbed);
+        return { key, label, impact: Number(diff.toFixed(2)) };
+      });
+      contributions.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+      return { score: Number(pred.toFixed(1)), contributions };
+    }
+
+    function buildRecommendations(inputs, modelObj) {
+      const current = modelObj.predict(inputs);
+      const candidates = [];
+      const testChange = (title, field, targetVal, desc) => {
+        if (inputs[field] === targetVal) return;
+        const sim = { ...inputs, [field]: targetVal };
+        const gain = Number((modelObj.predict(sim) - current).toFixed(1));
+        if (gain >= 0.6) {
+          candidates.push({ title, field, targetVal, gain, desc });
+        }
+      };
+
+      if (inputs.study_hours < 24) {
+        const nextHrs = Math.min(28, inputs.study_hours + 5);
+        testChange(`Increase Study Time to ${nextHrs} hrs/wk`, "study_hours", nextHrs, "Add 5 structured study hours with active recall.");
+      }
+      if (inputs.attendance < 94) {
+        const nextAtt = Math.min(96, Math.max(90, inputs.attendance + 10));
+        testChange(`Boost Attendance to ${nextAtt}%`, "attendance", nextAtt, "Consistent lecture attendance reduces exam gaps.");
+      }
+      if (inputs.assignments_completed < 95) {
+        testChange("Complete 95% of Assignments", "assignments_completed", 95, "Turn in all pending coursework and lab sheets.");
+      }
+      if (inputs.practice_tests < 10) {
+        const nextT = Math.min(12, inputs.practice_tests + 3);
+        testChange(`Take ${nextT} Timed Practice Tests`, "practice_tests", nextT, "Simulate exam conditions to build pacing and retention.");
+      }
+      if (inputs.sleep_hours < 7.0 || inputs.sleep_hours > 8.8) {
+        testChange("Optimize Sleep to 7.8 hrs/night", "sleep_hours", 7.8, "Aligning sleep near 7.5–8.5 hrs improves recall.");
+      }
+      if (inputs.tutoring === "None") {
+        testChange("Join Weekly Tutoring", "tutoring", "Weekly", "Guided review sessions clarify weak concepts early.");
+      }
+      if (inputs.extracurricular === "Heavy") {
+        testChange("Shift to Balanced Extracurriculars", "extracurricular", "Balanced", "Trim overloaded commitments during exam season.");
+      }
+
+      candidates.sort((a, b) => b.gain - a.gain);
+      return candidates.slice(0, 3);
+    }
+
+    // =========================================================
+    // 3. UI HELPERS & TOASTS
+    // =========================================================
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const colors =
+        type === "success"
+          ? "bg-emerald-600 text-white"
+          : type === "error"
+          ? "bg-rose-600 text-white"
+          : "bg-slate-900 text-white";
+      el.className = `toast-enter rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3000);
+    }
+
+    function readFormInputs() {
+      return {
+        student_id: document.getElementById("inputId").value.trim() || "STU-NEW",
+        student_name: document.getElementById("inputName").value.trim() || "Unnamed Student",
+        study_hours: Number(document.getElementById("slStudy").value),
+        attendance: Number(document.getElementById("slAttendance").value),
+        previous_score: Number(document.getElementById("slPrev").value),
+        assignments_completed: Number(document.getElementById("slAssign").value),
+        sleep_hours: Number(document.getElementById("slSleep").value),
+        practice_tests: Number(document.getElementById("slTests").value),
+        tutoring: document.getElementById("selTutoring").value,
+        resources: document.getElementById("selResources").value,
+        extracurricular: document.getElementById("selExtra").value
+      };
+    }
+
+    function setFormInputs(data) {
+      document.getElementById("inputName").value = data.student_name ?? DEFAULT_INPUTS.student_name;
+      document.getElementById("inputId").value = data.student_id ?? DEFAULT_INPUTS.student_id;
+      document.getElementById("slStudy").value = data.study_hours;
+      document.getElementById("slAttendance").value = data.attendance;
+      document.getElementById("slPrev").value = data.previous_score;
+      document.getElementById("slAssign").value = data.assignments_completed;
+      document.getElementById("slSleep").value = data.sleep_hours;
+      document.getElementById("slTests").value = data.practice_tests;
+      document.getElementById("selTutoring").value = data.tutoring;
+      document.getElementById("selResources").value = data.resources;
+      document.getElementById("selExtra").value = data.extracurricular;
+      renderPredictor();
+    }
+
+    // =========================================================
+    // 4. RENDER FUNCTIONS
+    // =========================================================
+    let latestRecs = [];
+
+    function renderPredictor() {
+      const inputs = readFormInputs();
+      document.getElementById("valStudy").textContent = `${inputs.study_hours.toFixed(1)} hrs`;
+      document.getElementById("valAttendance").textContent = `${inputs.attendance}%`;
+      document.getElementById("valPrev").textContent = `${inputs.previous_score}`;
+      document.getElementById("valAssign").textContent = `${inputs.assignments_completed}%`;
+      document.getElementById("valSleep").textContent = `${inputs.sleep_hours.toFixed(1)} hrs`;
+      document.getElementById("valTests").textContent = `${inputs.practice_tests}`;
+
+      const modelObj = models[activeModelKey];
+      const { score, contributions } = explainPrediction(inputs, modelObj);
+      const grade = scoreToGrade(score);
+      const risk = scoreToRisk(score);
+      const ciLow = clamp(score - 1.96 * modelObj.metrics.rmse, 0, 100).toFixed(1);
+      const ciHigh = clamp(score + 1.96 * modelObj.metrics.rmse, 0, 100).toFixed(1);
+
+      const classAvg = (baseCohort.reduce((s, r) => s + r.final_score, 0) / baseCohort.length).toFixed(1);
+      const belowCount = baseCohort.filter((r) => r.final_score <= score).length;
+      const pct = Math.round((belowCount / baseCohort.length) * 100);
+
+      document.getElementById("predScoreText").textContent = score.toFixed(1);
+      document.getElementById("predGradeBadge").textContent = `Grade ${grade}`;
+      const riskEl = document.getElementById("predRiskBadge");
+      riskEl.textContent = risk.label;
+      riskEl.className = `rounded-full px-3 py-1 text-xs font-bold ${risk.badge}`;
+      document.getElementById("predCiText").innerHTML = `95% Confidence Interval: <strong class="text-slate-700">${ciLow} – ${ciHigh}</strong>`;
+      document.getElementById("predModelTag").textContent = `Model: ${modelObj.name} • Test R² ${modelObj.metrics.r2} • RMSE ${modelObj.metrics.rmse}`;
+      document.getElementById("classAvgText").textContent = classAvg;
+      document.getElementById("percentileText").textContent = `${pct}th`;
+
+      // Update Gauge Arc
+      const circumference = 314.16;
+      const arc = document.getElementById("scoreGaugeArc");
+      arc.setAttribute("stroke-dashoffset", String((circumference * (1 - score / 100)).toFixed(2)));
+      arc.setAttribute("stroke", risk.ring);
+
+      // Update Impact Chart
+      const ctx = document.getElementById("impactChart").getContext("2d");
+      const labels = contributions.map((c) => c.label);
+      const values = contributions.map((c) => c.impact);
+      const bgColors = values.map((v) => (v >= 0 ? "#10b981" : "#f43f5e"));
+
+      if (charts.impact) {
+        charts.impact.data.labels = labels;
+        charts.impact.data.datasets[0].data = values;
+        charts.impact.data.datasets[0].backgroundColor = bgColors;
+        charts.impact.update();
+      } else {
+        charts.impact = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{ label: "Point Impact", data: values, backgroundColor: bgColors, borderRadius: 6 }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: "#f1f5f9" }, title: { display: true, text: "Score Points vs Baseline", font: { size: 11 } } },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Recommendations
+      latestRecs = buildRecommendations(inputs, modelObj);
+      const recContainer = document.getElementById("recommendationsList");
+      const btnTopFix = document.getElementById("btnApplyBestFix");
+      if (latestRecs.length === 0) {
+        btnTopFix.disabled = true;
+        btnTopFix.classList.add("opacity-50", "cursor-not-allowed");
+        recContainer.innerHTML = `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800">Outstanding profile! All key study and wellness indicators are already in the optimal band.</div>`;
+      } else {
+        btnTopFix.disabled = false;
+        btnTopFix.classList.remove("opacity-50", "cursor-not-allowed");
+        recContainer.innerHTML = latestRecs
+          .map(
+            (r, idx) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+            <div>
+              <p class="text-xs font-bold text-slate-800">${r.title}</p>
+              <p class="text-[11px] text-slate-500">${r.desc}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">+${r.gain} pts</span>
+              <button data-rec-idx="${idx}" class="apply-rec-btn rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-indigo-400 hover:text-indigo-700">Try</button>
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      // Live API JSON preview
+      const payloadPreview = {
+        request: { endpoint: "POST /api/predict", body: { ...inputs, model_type: activeModelKey } },
+        response: {
+          predicted_score: score,
+          confidence_interval: [Number(ciLow), Number(ciHigh)],
+          letter_grade: grade,
+          risk_level: risk.label,
+          top_contributions: contributions.slice(0, 3)
+        }
+      };
+      document.getElementById("apiJsonPreview").textContent = JSON.stringify(payloadPreview, null, 2);
+    }
+
+    function renderAnalytics() {
+      const cardsGrid = document.getElementById("modelCardsGrid");
+      cardsGrid.innerHTML = Object.entries(models)
+        .map(([key, m]) => {
+          const isActive = key === activeModelKey;
+          return `
+          <div class="rounded-2xl border p-5 shadow-sm transition ${isActive ? "border-indigo-500 bg-indigo-50/40 ring-1 ring-indigo-500" : "border-slate-200 bg-white"}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">${m.name}</h3>
+                <p class="text-xs text-slate-500">${m.subtitle}</p>
+              </div>
+              ${isActive ? `<span class="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">Active</span>` : `<button data-select-model="${key}" class="select-model-btn rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-400 hover:text-indigo-700">Activate</button>`}
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-lg bg-white p-2 border border-slate-200/80">
+                <p class="text-[10px] font-semibold uppercase text-slate-400">R²</p>
+                <p class="text-sm font-extrabold text-indigo-700">${m.metrics.r2}</p>
+              </div>
+              <div class="rounded-lg bg-white p-2 border border-slate-200/80">
+                <p class="text-[10px] font-semibold uppercase text-slate-400">RMSE</p>
+                <p class="text-sm font-extrabold text-slate-800">${m.metrics.rmse}</p>
+              </div>
+              <div class="rounded-lg bg-white p-2 border border-slate-200/80">
+                <p class="text-[10px] font-semibold uppercase text-slate-400">MAE</p>
+                <p class="text-sm font-extrabold text-slate-800">${m.metrics.mae}</p>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      const active = models[activeModelKey];
+
+      // 1. Actual vs Predicted Scatter
+      const sCtx = document.getElementById("scatterChart").getContext("2d");
+      const pts = active.testPairs.map((d) => ({ x: d.actual, y: d.predicted }));
+      if (charts.scatter) charts.scatter.destroy();
+      charts.scatter = new Chart(sCtx, {
+        type: "scatter",
+        data: {
+          datasets: [
+            { label: "Test Students", data: pts, backgroundColor: "rgba(79, 70, 229, 0.75)", pointRadius: 5 },
+            {
+              label: "Ideal Fit (y = x)",
+              type: "line",
+              data: [{ x: 30, y: 30 }, { x: 100, y: 100 }],
+              borderColor: "#94a3b8",
+              borderDash: [5, 5],
+              pointRadius: 0,
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 30, max: 100, title: { display: true, text: "Actual Score" } },
+            y: { min: 30, max: 100, title: { display: true, text: "Predicted Score" } }
+          }
+        }
+      });
+
+      // 2. Global Feature Importance
+      const iCtx = document.getElementById("importanceChart").getContext("2d");
+      if (charts.importance) charts.importance.destroy();
+      charts.importance = new Chart(iCtx, {
+        type: "bar",
+        data: {
+          labels: active.importance.map((d) => d.feature),
+          datasets: [{ label: "Importance (%)", data: active.importance.map((d) => d.pct), backgroundColor: "#4f46e5", borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { title: { display: true, text: "Relative Weight (%)" } } }
+        }
+      });
+
+      // 3. Distribution Histogram
+      const bins = [0, 0, 0, 0, 0, 0, 0];
+      const binLabels = ["<40", "40-49", "50-59", "60-69", "70-79", "80-89", "90-100"];
+      baseCohort.forEach((r) => {
+        const s = r.final_score;
+        if (s < 40) bins[0]++;
+        else if (s < 50) bins[1]++;
+        else if (s < 60) bins[2]++;
+        else if (s < 70) bins[3]++;
+        else if (s < 80) bins[4]++;
+        else if (s < 90) bins[5]++;
+        else bins[6]++;
+      });
+      const dCtx = document.getElementById("distChart").getContext("2d");
+      if (charts.dist) charts.dist.destroy();
+      charts.dist = new Chart(dCtx, {
+        type: "bar",
+        data: {
+          labels: binLabels,
+          datasets: [{ label: "Students", data: bins, backgroundColor: "#0ea5e9", borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: "Student Count" } } }
+        }
+      });
+    }
+
+    function renderRecords() {
+      document.getElementById("recordsCountBadge").textContent = String(savedRecords.length);
+      const q = document.getElementById("recordSearch").value.trim().toLowerCase();
+      const riskFilter = document.getElementById("recordRiskFilter").value;
+
+      const filtered = savedRecords.filter((r) => {
+        if (currentUser && currentUser.role === "student") {
+          const isSelf = r.student_name.toLowerCase() === currentUser.name.toLowerCase() || (currentUser.student_id && r.student_id === currentUser.student_id);
+          if (!isSelf) return false;
+        }
+        const matchQ = !q || r.student_name.toLowerCase().includes(q) || r.student_id.toLowerCase().includes(q);
+        const matchRisk = riskFilter === "ALL" || r.risk_level === riskFilter;
+        return matchQ && matchRisk;
+      });
+
+      const tbody = document.getElementById("recordsTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-8 text-center text-xs text-slate-400">No student records match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((r) => {
+          const risk = scoreToRisk(r.predicted_score);
+          const actualCell =
+            r.actual_score !== null && r.actual_score !== undefined
+              ? `<span class="font-bold text-slate-800">${Number(r.actual_score).toFixed(1)}</span> <span class="text-[11px] text-slate-400">(Δ ${(r.actual_score - r.predicted_score).toFixed(1)})</span>`
+              : `<button data-log-id="${r.id}" class="log-actual-btn text-xs font-semibold text-indigo-600 hover:underline">+ Log Score</button>`;
+          return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-3 py-3">
+              <p class="font-semibold text-slate-900">${r.student_name}</p>
+              <p class="text-[11px] text-slate-400">${r.student_id}</p>
+            </td>
+            <td class="px-3 py-3 text-xs text-slate-600">${r.study_hours}h/wk • ${r.attendance}%</td>
+            <td class="px-3 py-3 font-bold text-indigo-700">${r.predicted_score} <span class="text-xs font-semibold text-slate-400">(${r.letter_grade})</span></td>
+            <td class="px-3 py-3 text-xs">${actualCell}</td>
+            <td class="px-3 py-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${risk.badge}">${r.risk_level}</span></td>
+            <td class="px-3 py-3 text-right">
+              <div class="inline-flex items-center gap-2">
+                <button data-load-id="${r.id}" class="load-rec-btn rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-400 hover:text-indigo-700">Simulate</button>
+                <button data-del-id="${r.id}" class="del-rec-btn rounded-lg border border-rose-200 px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    function renderBatchTable() {
+      const q = document.getElementById("batchSearch").value.trim().toLowerCase();
+      const filtered = batchResults.filter(
+        (r) => !q || r.student_name.toLowerCase().includes(q) || r.student_id.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById("batchTableBody");
+      tbody.innerHTML = filtered
+        .map((r) => {
+          const risk = scoreToRisk(r.predicted_score);
+          return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-3 py-2.5">
+              <p class="font-semibold text-slate-900">${r.student_name}</p>
+              <p class="text-[11px] text-slate-400">${r.student_id}</p>
+            </td>
+            <td class="px-3 py-2.5 text-xs text-slate-600">${r.study_hours}h • ${r.attendance}%</td>
+            <td class="px-3 py-2.5 font-bold text-indigo-700">${r.predicted_score}</td>
+            <td class="px-3 py-2.5 font-bold text-slate-800">${r.letter_grade}</td>
+            <td class="px-3 py-2.5"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${risk.badge}">${r.risk_level}</span></td>
+            <td class="px-3 py-2.5 text-xs text-slate-600">${r.top_lever}</td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    function processBatchRows(rows) {
+      const modelObj = models[activeModelKey];
+      batchResults = rows.map((r, idx) => {
+        const clean = {
+          student_id: r.student_id || `CSV-${idx + 1}`,
+          student_name: r.student_name || `Student ${idx + 1}`,
+          study_hours: Number(r.study_hours) || 12,
+          attendance: Number(r.attendance) || 80,
+          previous_score: Number(r.previous_score) || 70,
+          assignments_completed: Number(r.assignments_completed) || 75,
+          sleep_hours: Number(r.sleep_hours) || 7.2,
+          practice_tests: Number(r.practice_tests) || 4,
+          tutoring: ["None", "Weekly", "Intensive"].includes(r.tutoring) ? r.tutoring : "None",
+          resources: ["Limited", "Standard", "Full"].includes(r.resources) ? r.resources : "Standard",
+          extracurricular: ["None", "Balanced", "Heavy"].includes(r.extracurricular) ? r.extracurricular : "Balanced"
+        };
+        const score = Number(modelObj.predict(clean).toFixed(1));
+        const recs = buildRecommendations(clean, modelObj);
+        return {
+          ...clean,
+          predicted_score: score,
+          letter_grade: scoreToGrade(score),
+          risk_level: scoreToRisk(score).label,
+          top_lever: recs[0] ? `${recs[0].title} (+${recs[0].gain} pts)` : "Maintain strong habits"
+        };
+      });
+
+      const mean = batchResults.reduce((s, r) => s + r.predicted_score, 0) / (batchResults.length || 1);
+      const passRate = (batchResults.filter((r) => r.predicted_score >= 60).length / (batchResults.length || 1)) * 100;
+      const atRisk = batchResults.filter((r) => r.risk_level === "At Risk").length;
+
+      document.getElementById("batchCount").textContent = String(batchResults.length);
+      document.getElementById("batchMean").textContent = mean.toFixed(1);
+      document.getElementById("batchPassRate").textContent = `${passRate.toFixed(0)}%`;
+      document.getElementById("batchRiskCount").textContent = String(atRisk);
+      document.getElementById("batchSummary").classList.remove("hidden");
+      renderBatchTable();
+    }
+
+    function parseCsvText(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim());
+      return lines.slice(1).map((line) => {
+        const vals = line.split(",").map((v) => v.trim());
+        const obj = {};
+        headers.forEach((h, i) => {
+          obj[h] = vals[i];
+        });
+        return obj;
+      });
+    }
+
+    function downloadCsv(filename, rows, headers) {
+      const csvLines = [headers.join(",")];
+      rows.forEach((r) => {
+        csvLines.push(headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================
+    // 5. EVENT LISTENERS & TAB SWITCHING
+    // =========================================================
+    const ROLE_PERMS = {
+      student: {
+        tabs: ["predictor", "records"],
+        banner: "Student Portal — Personal exam score simulator, study recommendations, and your academic record.",
+        badge: "Scope: Personal View",
+        avatarBg: "bg-indigo-600",
+        label: "Student"
+      },
+      teacher: {
+        tabs: ["predictor", "batch", "analytics", "records"],
+        banner: "Faculty Portal — Run individual & batch CSV risk predictions, review model accuracy, and log exam outcomes.",
+        badge: "Scope: Classroom & Cohort",
+        avatarBg: "bg-emerald-600",
+        label: "Teacher"
+      },
+      admin: {
+        tabs: ["predictor", "batch", "analytics", "records", "admin", "api"],
+        banner: "Administration Portal — Full institutional access: user governance, audit trail, model retraining, and API controls.",
+        badge: "Scope: Full System Admin",
+        avatarBg: "bg-slate-900",
+        label: "Administrator"
+      }
+    };
+
+    const DEMO_ACCOUNTS = [
+      { id: "u-1", name: "Aarav Sharma", email: "aarav.sharma@academy.edu", password: "student123", role: "student", student_id: "STU-2041", dept: "Grade 12 Science", active: true },
+      { id: "u-2", name: "Dr. Meera Nair", email: "dr.meera.nair@academy.edu", password: "teacher123", role: "teacher", student_id: null, dept: "Mathematics & STEM", active: true },
+      { id: "u-3", name: "Vikram Rao", email: "admin.vikram@academy.edu", password: "admin123", role: "admin", student_id: null, dept: "Dean of Academics", active: true },
+      { id: "u-4", name: "Ananya Patel", email: "ananya.patel@academy.edu", password: "student123", role: "student", student_id: "STU-2001", dept: "Grade 12 Science", active: true },
+      { id: "u-5", name: "Prof. Daniel Hayes", email: "daniel.hayes@academy.edu", password: "teacher123", role: "teacher", student_id: null, dept: "Computer Science", active: true }
+    ];
+
+    let portalUsers = loadPortalUsers();
+    let auditLogs = loadAuditLogs();
+    let currentUser = null;
+    let selectedLoginRole = "student";
+
+    function loadPortalUsers() {
+      try {
+        const raw = localStorage.getItem("ssp_users_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length >= 3) return parsed;
+        }
+      } catch (e) {}
+      return DEMO_ACCOUNTS.map((u) => ({ ...u }));
+    }
+
+    function savePortalUsers() {
+      try { localStorage.setItem("ssp_users_v1", JSON.stringify(portalUsers)); } catch (e) {}
+    }
+
+    function loadAuditLogs() {
+      try {
+        const raw = localStorage.getItem("ssp_audit_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [
+        { time: "09:00 AM", actor: "System", role: "admin", action: "Initialized 3 ML regression pipelines on 120 student records." }
+      ];
+    }
+
+    function logAudit(action) {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      auditLogs.unshift({
+        time,
+        actor: currentUser ? currentUser.name : "Guest",
+        role: currentUser ? currentUser.role : "system",
+        action
+      });
+      if (auditLogs.length > 40) auditLogs.pop();
+      try { localStorage.setItem("ssp_audit_v1", JSON.stringify(auditLogs)); } catch (e) {}
+      if (currentTab === "admin") renderAdminConsole();
+    }
+
+    function selectLoginRoleUI(role) {
+      selectedLoginRole = role;
+      document.querySelectorAll(".login-role-btn").forEach((btn) => {
+        const isSel = btn.dataset.loginRole === role;
+        btn.className = isSel
+          ? "login-role-btn flex flex-col items-center gap-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-2 py-3 text-center transition"
+          : "login-role-btn flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-3 text-center transition hover:border-slate-300";
+      });
+      const demo = portalUsers.find((u) => u.role === role && u.active) || DEMO_ACCOUNTS.find((u) => u.role === role);
+      if (demo) {
+        document.getElementById("loginEmail").value = demo.email;
+        document.getElementById("loginPassword").value = demo.password;
+      }
+      const labelMap = { student: "Sign In as Student", teacher: "Sign In as Teacher", admin: "Sign In as Administrator" };
+      document.getElementById("btnSignInLabel").textContent = labelMap[role];
+      document.getElementById("loginErrorBox").classList.add("hidden");
+    }
+
+    function applyAuthenticatedUser(user) {
+      currentUser = user;
+      try { localStorage.setItem("ssp_session_v1", JSON.stringify({ email: user.email })); } catch (e) {}
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      const cfg = ROLE_PERMS[user.role] || ROLE_PERMS.student;
+      const initials = user.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+      const av = document.getElementById("userAvatarBadge");
+      av.textContent = initials;
+      av.className = `flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-white ${cfg.avatarBg}`;
+      document.getElementById("headerUserName").textContent = user.name;
+      document.getElementById("headerUserRole").textContent = cfg.label;
+      document.getElementById("roleBannerText").textContent = cfg.banner;
+      document.getElementById("rolePermsBadge").textContent = cfg.badge;
+
+      // Show/hide nav tabs per role
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const allowed = cfg.tabs.includes(btn.dataset.tab);
+        btn.classList.toggle("hidden", !allowed);
+      });
+
+      // Role-specific controls
+      const retrainBtn = document.getElementById("btnRetrainModels");
+      retrainBtn.classList.toggle("hidden", user.role !== "admin");
+
+      if (user.role === "student") {
+        document.getElementById("inputName").value = user.name;
+        document.getElementById("inputId").value = user.student_id || "STU-2041";
+      }
+
+      switchTab(cfg.tabs.includes(currentTab) ? currentTab : "predictor");
+      renderPredictor();
+      renderRecords();
+      if (user.role === "admin") renderAdminConsole();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAdminConsole() {
+      document.getElementById("adminTotalUsers").textContent = String(portalUsers.length);
+      document.getElementById("adminTeacherCount").textContent = String(portalUsers.filter((u) => u.role === "teacher" && u.active).length);
+      document.getElementById("adminPredCount").textContent = String(savedRecords.length);
+      document.getElementById("adminAuditCount").textContent = String(auditLogs.length);
+
+      const roleColors = {
+        student: "bg-indigo-100 text-indigo-700",
+        teacher: "bg-emerald-100 text-emerald-700",
+        admin: "bg-slate-800 text-white"
+      };
+      document.getElementById("adminUsersBody").innerHTML = portalUsers
+        .map((u) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5">
+              <p class="font-semibold text-slate-900">${u.name}</p>
+              <p class="text-[11px] text-slate-400">${u.email}</p>
+            </td>
+            <td class="px-3 py-2.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${roleColors[u.role] || "bg-slate-100 text-slate-700"}">${u.role}</span></td>
+            <td class="px-3 py-2.5"><span class="text-[11px] font-semibold ${u.active ? "text-emerald-600" : "text-rose-600"}">${u.active ? "Active" : "Suspended"}</span></td>
+            <td class="px-3 py-2.5 text-right">
+              <button data-toggle-user="${u.id}" class="toggle-user-btn rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">${u.active ? "Suspend" : "Activate"}</button>
+            </td>
+          </tr>`)
+        .join("");
+
+      document.getElementById("auditLogList").innerHTML = auditLogs
+        .map((a) => `
+          <div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span class="font-bold uppercase text-slate-600">${a.actor} (${a.role})</span>
+              <span>${a.time}</span>
+            </div>
+            <p class="mt-0.5 text-slate-700">${a.action}</p>
+          </div>`)
+        .join("");
+    }
+
+    function switchTab(tabName) {
+      if (currentUser) {
+        const allowed = (ROLE_PERMS[currentUser.role] || ROLE_PERMS.student).tabs;
+        if (!allowed.includes(tabName)) tabName = "predictor";
+      }
+      currentTab = tabName;
+      ["predictor", "batch", "analytics", "records", "admin", "api"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        const isHidden = btn.classList.contains("hidden");
+        btn.className = (active
+          ? "tab-btn flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm"
+          : "tab-btn flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900") + (isHidden ? " hidden" : "");
+      });
+      if (tabName === "analytics") renderAnalytics();
+      if (tabName === "records") renderRecords();
+      if (tabName === "admin") renderAdminConsole();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Predictor input bindings
+    ["inputName", "inputId", "slStudy", "slAttendance", "slPrev", "slAssign", "slSleep", "slTests", "selTutoring", "selResources", "selExtra"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderPredictor);
+    });
+
+    document.getElementById("modelSelect").addEventListener("change", (e) => {
+      activeModelKey = e.target.value;
+      renderPredictor();
+      if (currentTab === "analytics") renderAnalytics();
+      showToast(`Switched active model to ${models[activeModelKey].name}`);
+    });
+
+    document.getElementById("presetRisk").addEventListener("click", () => {
+      setFormInputs({
+        student_id: "STU-RISK1", student_name: "Marcus Rivera", study_hours: 6.5, attendance: 60,
+        previous_score: 52, assignments_completed: 55, sleep_hours: 5.5, practice_tests: 1,
+        tutoring: "None", resources: "Limited", extracurricular: "Heavy"
+      });
+      showToast("Loaded At-Risk student preset");
+    });
+
+    document.getElementById("presetAvg").addEventListener("click", () => {
+      setFormInputs({
+        student_id: "STU-AVG02", student_name: "Diya Nair", study_hours: 14.5, attendance: 82,
+        previous_score: 71, assignments_completed: 78, sleep_hours: 7.0, practice_tests: 5,
+        tutoring: "None", resources: "Standard", extracurricular: "Balanced"
+      });
+      showToast("Loaded Average Performer preset");
+    });
+
+    document.getElementById("presetHigh").addEventListener("click", () => {
+      setFormInputs({
+        student_id: "STU-TOP03", student_name: "Sophia Kim", study_hours: 26, attendance: 96,
+        previous_score: 91, assignments_completed: 96, sleep_hours: 8.0, practice_tests: 11,
+        tutoring: "Weekly", resources: "Full", extracurricular: "Balanced"
+      });
+      showToast("Loaded High Achiever preset");
+    });
+
+    document.getElementById("btnResetForm").addEventListener("click", () => {
+      setFormInputs(DEFAULT_INPUTS);
+      showToast("Inputs reset to default");
+    });
+
+    document.getElementById("btnApplyBestFix").addEventListener("click", () => {
+      if (!latestRecs.length) return;
+      const top = latestRecs[0];
+      const current = readFormInputs();
+      current[top.field] = top.targetVal;
+      setFormInputs(current);
+      showToast(`Simulated: ${top.title} (+${top.gain} pts)`, "success");
+    });
+
+    document.getElementById("recommendationsList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".apply-rec-btn");
+      if (!btn) return;
+      const rec = latestRecs[Number(btn.dataset.recIdx)];
+      if (!rec) return;
+      const current = readFormInputs();
+      current[rec.field] = rec.targetVal;
+      setFormInputs(current);
+      showToast(`Applied simulation: ${rec.title}`, "success");
+    });
+
+    document.getElementById("btnSavePrediction").addEventListener("click", () => {
+      const inputs = readFormInputs();
+      const score = Number(models[activeModelKey].predict(inputs).toFixed(1));
+      const newRec = {
+        id: `rec-${Date.now()}`,
+        ...inputs,
+        predicted_score: score,
+        actual_score: null,
+        letter_grade: scoreToGrade(score),
+        risk_level: scoreToRisk(score).label
+      };
+      savedRecords.unshift(newRec);
+      persistRecords();
+      renderRecords();
+      showToast(`Saved ${inputs.student_name} (${score}) to Student Records`, "success");
+    });
+
+    // Batch CSV handlers
+    document.getElementById("btnDownloadTemplate").addEventListener("click", () => {
+      const sample = baseCohort.slice(0, 5);
+      downloadCsv("student_batch_template.csv", sample, [
+        "student_id", "student_name", "study_hours", "attendance", "previous_score",
+        "assignments_completed", "sleep_hours", "practice_tests", "tutoring", "resources", "extracurricular"
+      ]);
+      showToast("Downloaded CSV template", "success");
+    });
+
+    document.getElementById("btnLoadSampleBatch").addEventListener("click", () => {
+      processBatchRows(baseCohort.slice(0, 12));
+      showToast("Scored 12 sample students", "success");
+    });
+
+    document.getElementById("csvFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const rows = parseCsvText(String(ev.target.result || ""));
+        if (!rows.length) {
+          showToast("CSV appears empty or invalid", "error");
+          return;
+        }
+        processBatchRows(rows);
+        showToast(`Scored ${rows.length} students from ${file.name}`, "success");
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("batchSearch").addEventListener("input", renderBatchTable);
+
+    document.getElementById("btnExportBatchCsv").addEventListener("click", () => {
+      if (!batchResults.length) return;
+      downloadCsv("predicted_student_scores.csv", batchResults, [
+        "student_id", "student_name", "study_hours", "attendance", "previous_score",
+        "predicted_score", "letter_grade", "risk_level", "top_lever"
+      ]);
+      showToast("Exported batch predictions CSV", "success");
+    });
+
+    document.getElementById("btnSaveBatchRecords").addEventListener("click", () => {
+      if (!batchResults.length) return;
+      batchResults.forEach((r, idx) => {
+        savedRecords.unshift({
+          id: `rec-b-${Date.now()}-${idx}`,
+          ...r,
+          actual_score: null
+        });
+      });
+      persistRecords();
+      renderRecords();
+      showToast(`Added ${batchResults.length} batch predictions to Records`, "success");
+    });
+
+    // Analytics handlers
+    document.getElementById("modelCardsGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".select-model-btn");
+      if (!btn) return;
+      activeModelKey = btn.dataset.selectModel;
+      document.getElementById("modelSelect").value = activeModelKey;
+      renderPredictor();
+      renderAnalytics();
+      showToast(`Activated ${models[activeModelKey].name}`, "success");
+    });
+
+    document.getElementById("btnRetrainModels").addEventListener("click", () => {
+      const totalN = trainAllModels();
+      document.getElementById("trainingMetaText").textContent = `Trained in-browser on ${totalN} student records (80/20 holdout split)`;
+      renderPredictor();
+      renderAnalytics();
+      renderRecords();
+      showToast(`Retrained all 3 models on ${totalN} samples`, "success");
+    });
+
+    // Records handlers
+    document.getElementById("recordSearch").addEventListener("input", renderRecords);
+    document.getElementById("recordRiskFilter").addEventListener("change", renderRecords);
+
+    document.getElementById("btnExportRecordsCsv").addEventListener("click", () => {
+      downloadCsv("student_records_export.csv", savedRecords, [
+        "student_id", "student_name", "study_hours", "attendance", "previous_score",
+        "assignments_completed", "sleep_hours", "practice_tests", "tutoring", "resources",
+        "extracurricular", "predicted_score", "actual_score", "letter_grade", "risk_level"
+      ]);
+      showToast("Exported student records CSV", "success");
+    });
+
+    document.getElementById("recordsTableBody").addEventListener("click", (e) => {
+      const loadBtn = e.target.closest(".load-rec-btn");
+      if (loadBtn) {
+        const rec = savedRecords.find((r) => r.id === loadBtn.dataset.loadId);
+        if (rec) {
+          setFormInputs(rec);
+          switchTab("predictor");
+          showToast(`Loaded ${rec.student_name} into Predictor`);
+        }
+        return;
+      }
+      const delBtn = e.target.closest(".del-rec-btn");
+      if (delBtn) {
+        savedRecords = savedRecords.filter((r) => r.id !== delBtn.dataset.delId);
+        persistRecords();
+        renderRecords();
+        showToast("Record removed");
+        return;
+      }
+      const logBtn = e.target.closest(".log-actual-btn");
+      if (logBtn) {
+        const rec = savedRecords.find((r) => r.id === logBtn.dataset.logId);
+        if (rec) {
+          editingRecordId = rec.id;
+          document.getElementById("modalStudentLabel").textContent = `${rec.student_name} (${rec.student_id}) — Predicted: ${rec.predicted_score}`;
+          document.getElementById("modalActualInput").value = rec.predicted_score;
+          const modal = document.getElementById("actualModal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+    });
+
+    document.getElementById("btnCancelModal").addEventListener("click", () => {
+      const modal = document.getElementById("actualModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      editingRecordId = null;
+    });
+
+    document.getElementById("btnConfirmActual").addEventListener("click", () => {
+      const val = Number(document.getElementById("modalActualInput").value);
+      if (isNaN(val) || val < 0 || val > 100) {
+        showToast("Enter a valid score between 0 and 100", "error");
+        return;
+      }
+      const rec = savedRecords.find((r) => r.id === editingRecordId);
+      if (rec) {
+        rec.actual_score = Number(val.toFixed(1));
+        persistRecords();
+        renderRecords();
+        showToast(`Logged actual score (${rec.actual_score}) for ${rec.student_name}`, "success");
+      }
+      const modal = document.getElementById("actualModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      editingRecordId = null;
+    });
+
+    // Copy JSON handler
+    document.getElementById("btnCopyJson").addEventListener("click", () => {
+      const text = document.getElementById("apiJsonPreview").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copied JSON payload", "success")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied JSON payload", "success");
+      } catch (e) {
+        showToast("Unable to copy", "error");
+      }
+      ta.remove();
+    }
+
+    // Auth & Admin Event Listeners
+    document.querySelectorAll(".login-role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectLoginRoleUI(btn.dataset.loginRole));
+    });
+
+    document.getElementById("btnTogglePwd").addEventListener("click", () => {
+      const inp = document.getElementById("loginPassword");
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      document.getElementById("btnTogglePwd").textContent = isPwd ? "Hide" : "Show";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pwd = document.getElementById("loginPassword").value;
+      const errBox = document.getElementById("loginErrorBox");
+      const found = portalUsers.find((u) => u.email.toLowerCase() === email && u.password === pwd);
+      if (!found) {
+        errBox.textContent = "Invalid institutional email or password. Use one of the demo accounts below.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!found.active) {
+        errBox.textContent = "This account is suspended. Contact Administration.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      applyAuthenticatedUser(found);
+      logAudit(`Signed in to ${found.role.toUpperCase()} portal.`);
+      showToast(`Welcome back, ${found.name} (${ROLE_PERMS[found.role].label})`, "success");
+    });
+
+    document.getElementById("btnSignOut").addEventListener("click", () => {
+      logAudit("Signed out of portal.");
+      currentUser = null;
+      try { localStorage.removeItem("ssp_session_v1"); } catch (e) {}
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      selectLoginRoleUI(selectedLoginRole);
+      showToast("Signed out safely");
+    });
+
+    document.getElementById("btnQuickSwitchRole").addEventListener("click", () => {
+      const order = ["student", "teacher", "admin"];
+      const nextRole = order[(order.indexOf(currentUser ? currentUser.role : "student") + 1) % order.length];
+      const nextUser = portalUsers.find((u) => u.role === nextRole && u.active) || DEMO_ACCOUNTS.find((u) => u.role === nextRole);
+      if (nextUser) {
+        applyAuthenticatedUser(nextUser);
+        logAudit(`Switched active session to ${nextUser.role.toUpperCase()} (${nextUser.name}).`);
+        showToast(`Switched to ${nextUser.name} (${ROLE_PERMS[nextUser.role].label})`, "success");
+      }
+    });
+
+    document.getElementById("addUserForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newUserName").value.trim();
+      const email = document.getElementById("newUserEmail").value.trim().toLowerCase();
+      const role = document.getElementById("newUserRole").value;
+      if (!name || !email) return;
+      if (portalUsers.some((u) => u.email.toLowerCase() === email)) {
+        showToast("An account with this email already exists", "error");
+        return;
+      }
+      const defaultPwd = role === "admin" ? "admin123" : role === "teacher" ? "teacher123" : "student123";
+      portalUsers.unshift({
+        id: `u-${Date.now()}`,
+        name,
+        email,
+        password: defaultPwd,
+        role,
+        student_id: role === "student" ? `STU-${Math.floor(3000 + Math.random() * 6000)}` : null,
+        dept: "Oakridge Academy",
+        active: true
+      });
+      savePortalUsers();
+      document.getElementById("newUserName").value = "";
+      document.getElementById("newUserEmail").value = "";
+      logAudit(`Created ${role} account for ${name} (${email}).`);
+      renderAdminConsole();
+      showToast(`Added ${name} (${role}) — password: ${defaultPwd}`, "success");
+    });
+
+    document.getElementById("adminUsersBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".toggle-user-btn");
+      if (!btn) return;
+      const u = portalUsers.find((x) => x.id === btn.dataset.toggleUser);
+      if (!u) return;
+      if (currentUser && u.email === currentUser.email) {
+        showToast("You cannot suspend your own active admin session", "error");
+        return;
+      }
+      u.active = !u.active;
+      savePortalUsers();
+      logAudit(`${u.active ? "Activated" : "Suspended"} account ${u.email}.`);
+      renderAdminConsole();
+      showToast(`${u.name} is now ${u.active ? "Active" : "Suspended"}`);
+    });
+
+    document.getElementById("btnClearAudit").addEventListener("click", () => {
+      auditLogs = [];
+      try { localStorage.setItem("ssp_audit_v1", "[]"); } catch (e) {}
+      renderAdminConsole();
+      showToast("Audit log cleared");
+    });
+
+    // Initialize App
+    const initialCount = trainAllModels();
+    document.getElementById("trainingMetaText").textContent = `Trained in-browser on ${initialCount} student records (80/20 holdout split)`;
+    selectLoginRoleUI("student");
+    try {
+      const savedSess = JSON.parse(localStorage.getItem("ssp_session_v1") || "null");
+      if (savedSess && savedSess.email) {
+        const matched = portalUsers.find((u) => u.email === savedSess.email && u.active);
+        if (matched) applyAuthenticatedUser(matched);
+      }
+    } catch (e) {}
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
